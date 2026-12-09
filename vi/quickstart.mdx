@@ -1,0 +1,285 @@
+---
+title: Bắt đầu với Swarms
+description: Tạo tác tử đầu tiên và phối hợp hai tác tử để nghiên cứu, viết bài.
+---
+
+[English](/quickstart)
+
+## Chạy thử Swarms
+
+Bạn sẽ chạy một tác tử độc lập, sau đó kết hợp hai tác tử để cùng hoàn thành một công việc.
+
+<Note>
+  Trước khi bắt đầu, hãy [cài đặt Swarms](/installation) và [cấu hình môi trường](/environment-setup).
+</Note>
+
+## Tạo tác tử đầu tiên
+
+Trong Swarms, một tác tử (`Agent`) dùng mô hình ngôn ngữ để thực hiện nhiệm vụ và có thể sử dụng công cụ cùng bộ nhớ.
+
+<Steps>
+  <Step title="Nhập lớp Agent">
+    Nhập lớp `Agent` từ gói `swarms`.
+    
+    ```python
+    from swarms import Agent
+    ```
+  </Step>
+
+  <Step title="Khởi tạo tác tử">
+    Tạo một tác tử và chọn mô hình bạn muốn dùng.
+    
+    ```python
+    # Initialize a new agent
+    agent = Agent(
+        model_name="gpt-5.4",  # Specify the LLM
+        max_loops="auto",          # Set the number of interactions
+        interactive=True,          # Enable interactive mode for real-time feedback
+    )
+    ```
+    
+    **Các tham số chính**
+    - `model_name` chọn mô hình ngôn ngữ, ví dụ `"gpt-5.4"` hoặc `"claude-sonnet-4-6"`.
+    - `max_loops` đặt số vòng suy luận. Với `"auto"`, tác tử tự lập kế hoạch, hành động và quyết định khi nào đã xong. Xem [chế độ tự chủ](/agents/autonomous-mode).
+    - `interactive=True` cho phép bạn nhập yêu cầu tiếp theo sau mỗi lần tác tử trả lời.
+  </Step>
+
+  <Step title="Giao việc cho tác tử">
+    Truyền câu hỏi vào `agent.run()` rồi in câu trả lời.
+    
+    ```python
+    # Run the agent with a task
+    response = agent.run(
+        "What are the key benefits of using a multi-agent system?"
+    )
+    print(response)
+    ```
+  </Step>
+</Steps>
+
+<Accordion title="Xem toàn bộ ví dụ">
+  ```python
+  from swarms import Agent
+
+  # Initialize a new agent
+  agent = Agent(
+      model_name="gpt-5.4",  # Specify the LLM
+      max_loops="auto",          # Set the number of interactions
+      interactive=True,          # Enable interactive mode for real-time feedback
+  )
+
+  # Run the agent with a task
+  response = agent.run(
+      "What are the key benefits of using a multi-agent system?"
+  )
+  print(response)
+  ```
+</Accordion>
+
+## Phối hợp hai tác tử để viết bài
+
+Một nhóm tác tử (swarm) có thể chia nhau công việc. Trong ví dụ này, tác tử `Researcher` tìm hiểu chủ đề và tóm tắt kết quả. Tác tử `Writer` dùng bản tóm tắt đó để viết bài.
+
+<Steps>
+  <Step title="Nhập các lớp cần dùng">
+    Nhập `Agent` và `SequentialWorkflow`.
+    
+    ```python
+    from swarms import Agent, SequentialWorkflow
+    ```
+  </Step>
+
+  <Step title="Phân công vai trò">
+    Khởi tạo một tác tử nghiên cứu và một tác tử viết bài.
+    
+    ```python
+    # Agent 1: The Researcher
+    researcher = Agent(
+        agent_name="Researcher",
+        system_prompt="Your job is to research the provided topic and provide a detailed summary.",
+        model_name="gpt-5.4",
+    )
+
+    # Agent 2: The Writer
+    writer = Agent(
+        agent_name="Writer",
+        system_prompt="Your job is to take the research summary and write a beautiful, engaging blog post about it.",
+        model_name="gpt-5.4",
+    )
+    ```
+    
+    <Note>
+      Dùng `system_prompt` để mô tả nhiệm vụ cụ thể của từng tác tử. Ở đây, tác tử thứ nhất cần bàn giao bản tóm tắt cho tác tử thứ hai.
+    </Note>
+  </Step>
+
+  <Step title="Tạo quy trình tuần tự">
+    Truyền hai tác tử vào `SequentialWorkflow` theo thứ tự thực hiện. Kết quả của `researcher` sẽ trở thành đầu vào cho `writer`.
+    
+    ```python
+    # Create a sequential workflow where the researcher's output feeds into the writer's input
+    workflow = SequentialWorkflow(agents=[researcher, writer])
+    ```
+  </Step>
+
+  <Step title="Chạy quy trình">
+    Gọi `workflow.run()` với chủ đề của bài viết.
+    
+    ```python
+    # Run the workflow on a task
+    final_post = workflow.run(
+        "The history and future of artificial intelligence"
+    )
+    print(final_post)
+    ```
+    
+    Khi bạn chạy đoạn mã trên, Swarms thực hiện các bước sau.
+    1. Chuyển chủ đề cho `Researcher`.
+    2. `Researcher` phân tích chủ đề và viết bản tóm tắt.
+    3. `Writer` nhận bản tóm tắt và viết bài.
+    4. `workflow.run()` trả về bài viết hoàn chỉnh.
+  </Step>
+</Steps>
+
+<Accordion title="Xem toàn bộ ví dụ hai tác tử">
+  ```python
+  from swarms import Agent, SequentialWorkflow
+
+  # Agent 1: The Researcher
+  researcher = Agent(
+      agent_name="Researcher",
+      system_prompt="Your job is to research the provided topic and provide a detailed summary.",
+      model_name="gpt-5.4",
+  )
+
+  # Agent 2: The Writer
+  writer = Agent(
+      agent_name="Writer",
+      system_prompt="Your job is to take the research summary and write a beautiful, engaging blog post about it.",
+      model_name="gpt-5.4",
+  )
+
+  # Create a sequential workflow where the researcher's output feeds into the writer's input
+  workflow = SequentialWorkflow(agents=[researcher, writer])
+
+  # Run the workflow on a task
+  final_post = workflow.run(
+      "The history and future of artificial intelligence"
+  )
+  print(final_post)
+  ```
+</Accordion>
+
+## Khi nào nên chạy tuần tự?
+
+`SequentialWorkflow` chạy các tác tử theo thứ tự bạn cung cấp. Chọn cách này khi một bước cần kết quả từ bước trước, chẳng hạn trong các công việc sau.
+
+- Nghiên cứu, phân tích kết quả rồi viết bài.
+- Thu thập dữ liệu, xử lý rồi lập báo cáo.
+- Lập kế hoạch, thực hiện rồi rà soát kết quả.
+- Thực hiện chuỗi nhiệm vụ có thứ tự phụ thuộc rõ ràng.
+
+<Info>
+  Nếu các tác tử có thể làm việc song song, hãy xem [ConcurrentWorkflow](/architectures/concurrent-workflow).
+</Info>
+
+## Khám phá thêm
+
+<CardGroup cols={2}>
+  <Card title="Thêm công cụ" icon="wrench" href="/examples/agent-with-tools">
+    Cho tác tử sử dụng công cụ và API bên ngoài.
+  </Card>
+  
+  <Card title="Chọn kiến trúc đa tác tử" icon="diagram-project" href="/architectures/overview">
+    Tìm hiểu HierarchicalSwarm, ConcurrentWorkflow và MixtureOfAgents.
+  </Card>
+  
+  <Card title="Đổi nhà cung cấp mô hình" icon="microchip" href="/integrations/model-providers">
+    Kết nối với OpenAI, Anthropic, Groq, Cohere hoặc nhà cung cấp khác.
+  </Card>
+  
+  <Card title="Triển khai ứng dụng" icon="rocket" href="/deployment/production-best-practices">
+    Xử lý lỗi, kiểm soát chi phí và mở rộng ứng dụng khi đưa vào vận hành.
+  </Card>
+</CardGroup>
+
+## Ví dụ ứng dụng
+
+### Một tác tử hỗ trợ khách hàng
+
+```python
+# Customer Support Agent
+customer_support = Agent(
+    agent_name="Customer-Support",
+    system_prompt="You are a helpful customer support agent. Respond professionally and empathetically to customer inquiries.",
+    model_name="gpt-5.4",
+    max_loops=1,
+)
+
+response = customer_support.run(
+    "I haven't received my order yet. What should I do?"
+)
+```
+
+### Nhiều tác tử phân tích song song
+
+```python
+# Financial Analysis Swarm
+from swarms import Agent, ConcurrentWorkflow
+
+market_analyst = Agent(
+    agent_name="Market-Analyst",
+    system_prompt="Analyze market trends and provide insights.",
+    model_name="gpt-5.4",
+)
+
+financial_analyst = Agent(
+    agent_name="Financial-Analyst",
+    system_prompt="Provide financial analysis and recommendations.",
+    model_name="gpt-5.4",
+)
+
+risk_analyst = Agent(
+    agent_name="Risk-Analyst",
+    system_prompt="Assess risks and provide risk management strategies.",
+    model_name="gpt-5.4",
+)
+
+# Run all analysts concurrently
+concurrent_workflow = ConcurrentWorkflow(
+    agents=[market_analyst, financial_analyst, risk_analyst]
+)
+
+results = concurrent_workflow.run(
+    "Analyze the potential impact of AI technology on the healthcare industry"
+)
+```
+
+## Khắc phục sự cố
+
+<AccordionGroup>
+  <Accordion title="Tác tử không phản hồi">
+    Kiểm tra khóa API của nhà cung cấp trong tệp `.env`. Xem [hướng dẫn cấu hình môi trường](/environment-setup).
+  </Accordion>
+  
+  <Accordion title="Không tìm thấy mô hình">
+    Kiểm tra tên mô hình bạn đã nhập. Xem danh sách tích hợp trong [tài liệu về nhà cung cấp mô hình](/integrations/model-providers).
+  </Accordion>
+  
+  <Accordion title="Vượt giới hạn gọi API">
+    Đặt `max_loops=1` để giảm số lần gọi API. Khi một lần gọi mô hình thất bại, tác tử thử lại theo `retry_attempts` (mặc định `3`). Nếu vẫn lỗi, `run()` thử các mô hình trong `fallback_models` mà bạn đã cấu hình, sau đó phát sinh `AgentLLMError` nếu không thành công. Bạn có thể bắt ngoại lệ này và tăng dần thời gian chờ trước khi thử lại.
+  </Accordion>
+</AccordionGroup>
+
+## Bước tiếp theo
+
+Sau khi chạy được các ví dụ, bạn có thể thử những việc sau.
+
+1. Điều chỉnh `system_prompt` và cấu hình cho từng tác tử.
+2. Thêm công cụ để tác tử thực hiện được nhiều loại nhiệm vụ hơn.
+3. Thử các quy trình khác như `HierarchicalSwarm` và `MixtureOfAgents`.
+4. Dùng các tính năng nâng cao khi xây dựng ứng dụng thực tế.
+
+<Info>
+  Tham gia [cộng đồng Discord của Swarms](https://discord.gg/EamjgSaEQf) để đặt câu hỏi, chia sẻ dự án và trao đổi với các lập trình viên khác.
+</Info>

@@ -49,6 +49,7 @@
             "pages": [
               "introduction",
               "quickstart",
+              "vi/quickstart",
               "installation",
               "environment-setup"
             ]
